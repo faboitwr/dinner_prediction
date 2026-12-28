@@ -95,3 +95,6 @@ def prediction_function():
         predicted = (dinnerpred(new_data) + target_mean).item()
 
     return f"{predicted:.2f}"
+
+print("\nDinner would be approximately at: ", prediction_function())
+input("Press enter to exit...")
