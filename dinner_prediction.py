@@ -5,6 +5,7 @@ from torch import nn
 import pandas as pd
 
 # seeding
+
 torch.manual_seed(0)
 
 # read data
