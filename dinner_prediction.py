@@ -4,23 +4,24 @@ import torch
 from torch import nn
 import pandas as pd
 
+# seeding
+torch.manual_seed(0)
+
 # read data
 
 data = pd.read_csv("dataset_actual.csv")
+cols = data.columns.tolist()
 data = data.sample(frac = 1, random_state = 0)
+print(f"Conditions:\n{cols[0]}, {cols[1]}, {cols[2]}, {cols[3]}, {cols[4]}")
 
 # convert data into tensors
 
 conditions = data.drop(columns = ["TimeActual"])
 targets = data[["TimeActual"]]
 
-#print(conditions)
-
 cond_tensor = torch.tensor(conditions.to_numpy(dtype = "float32"))
 target_tensor = torch.tensor(targets.to_numpy(dtype = "float32"))
-
-#print(cond_tensor)
-#print(target_tensor)
+print("\nDataset has been converted to tensors.")
 
 # split samples
 
@@ -68,23 +69,23 @@ for epoch in range(500):
 # test
 
 dinnerpred.eval()
-
 with torch.no_grad():
     test_loss = loss(dinnerpred(condi_test), target_test)
     baseline = loss(torch.full_like(target_test, target_train.mean().item()), target_test)
 
-print(test_loss.item(), baseline.item())
+print(f"\nTest loss: {test_loss.item()}\nBaseline:  {baseline.item()}")
 
 # prediction function
 
 def prediction_function():
-    diners_n = int(input("How many Diners? (Integer) "))
-    order_n = int(input("Ordered (0) or Cooked (1)? "))
-    week_n = int(input("Weekday (0) or Weekend (1)? "))
-    rain_n = int(input ("No rain (0) or rain (1)? "))
-    late_n = int(input("Lunch on time (0) or Late (1)? "))
+    print("\n")
+    condi1 = int(input(f"New data for {cols[0]}: "))
+    condi2 = int(input(f"New data for {cols[1]}: "))
+    condi3 = int(input(f"New data for {cols[2]}: "))
+    condi4 = int(input(f"New data for {cols[3]}: "))
+    condi5 = int(input(f"New data for {cols[4]}: "))
 
-    new_data = pd.DataFrame([{"Diners": diners_n, "Ordered/Cooking": order_n, "Weekday/Weekend": week_n, "Raining": rain_n, "LateLunch ": late_n}])
+    new_data = pd.DataFrame([{f"{cols[0]}": condi1, f"{cols[1]}": condi2, f"{cols[2]}": condi3, f"{cols[3]}": condi4, f"{cols[4]}": condi5}])
 
     new_data = torch.tensor(new_data.to_numpy(dtype = "float32"))
     new_data = (new_data - mean) /std
@@ -94,7 +95,7 @@ def prediction_function():
     with torch.no_grad():
         predicted = (dinnerpred(new_data) + target_mean).item()
 
-    return f"{predicted:.2f}"
+    return f"{int(predicted // 1):02d}:{int(((predicted % 1) * 60) // 1):02d}"
 
 print("\nDinner would be approximately at: ", prediction_function())
 input("Press enter to exit...")
